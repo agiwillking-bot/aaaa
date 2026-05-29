@@ -1,0 +1,79 @@
+openapi: 3.1.0
+info:
+  title: TWSE Stock Volume API
+  version: 1.0.0
+  description: Query real TWSE data for recent volume, turnover rate, five-day average turnover rate, and money strength.
+servers:
+  - url: https://YOUR-DEPLOYED-DOMAIN
+    description: Replace this with your deployed API domain.
+paths:
+  /stock/{stock_no}:
+    get:
+      operationId: getTwseStockMetrics
+      summary: Get recent TWSE stock trading metrics
+      description: Returns the latest five trading days of real TWSE volume, turnover rate, five-day average turnover rate, and money strength for a listed Taiwan stock.
+      parameters:
+        - name: stock_no
+          in: path
+          required: true
+          description: Taiwan listed stock code, for example 2330.
+          schema:
+            type: string
+            pattern: "^[0-9]{4,8}$"
+      responses:
+        "200":
+          description: Stock metrics from TWSE.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  stock_no:
+                    type: string
+                  stock_name:
+                    type: string
+                  issued_shares:
+                    type: integer
+                  average_turnover_rate_5d_percent:
+                    type: number
+                  average_trading_amount_5d_twd:
+                    type: integer
+                  formula:
+                    type: object
+                    properties:
+                      turnover_rate:
+                        type: string
+                      money_strength:
+                        type: string
+                  records:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        date:
+                          type: string
+                          format: date
+                        trading_shares:
+                          type: integer
+                        trading_lots:
+                          type: number
+                        trading_amount_twd:
+                          type: integer
+                        turnover_rate_percent:
+                          type: number
+                        money_strength:
+                          type: number
+                        open:
+                          type: string
+                        high:
+                          type: string
+                        low:
+                          type: string
+                        close:
+                          type: string
+        "400":
+          description: Invalid stock code.
+        "404":
+          description: Stock code was not found.
+        "502":
+          description: Upstream TWSE query failed.
